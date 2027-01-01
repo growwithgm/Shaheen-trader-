@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application'
+}
+
+/* Signing details live in android/keystore.properties, which is not in git.
+   Without it the build still works and falls back to a debug signature. */
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file('keystore.properties')
+def signed = keystorePropsFile.exists()
+if (signed) {
+    keystoreProps.load(new FileInputStream(keystorePropsFile))
+}
+
+android {
+    namespace 'com.shaheentraders.invoicing'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.shaheentraders.invoicing"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    signingConfigs {
+        if (signed) {
+            release {
+                storeFile rootProject.file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (signed) { signingConfig signingConfigs.release }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.12.0'
+}

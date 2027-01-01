@@ -51,6 +51,45 @@ WhatsApp share; the service worker caches them, so sharing keeps working
 offline after the first online visit. Every path in the project is relative, because
 GitHub Pages serves this from `/Shaheen-trader-/` and a leading slash would 404.
 
+## The Android app
+
+`android/` holds a small native wrapper — a WebView that loads the very same
+files from `assets/www`, plus a bridge so the phone does the work the browser
+cannot:
+
+- **the book lives in a file on the phone**, at
+  `Android/data/com.shaheentraders.invoicing/files/ShaheenTraders/shaheen-traders.json`
+  (the exact path is shown in Setup). `localStorage` stays underneath it as a cache.
+- **Backup** writes into the phone's `Downloads/ShaheenTraders/` folder
+- **Print / PDF** opens Android's own print dialog, at A5
+- **Share on WhatsApp** makes a real PDF of the page and hands it to WhatsApp
+
+To build it:
+
+```sh
+./android/sync-web.sh                  # copy the web app into the APK's assets
+cd android && gradle assembleRelease   # needs the Android SDK and JDK 17+
+```
+
+The APK lands in `android/app/build/outputs/apk/release/`.
+
+Signing is kept out of the repository. To sign a build, put the keystore in
+`android/keystore/` and write `android/keystore.properties` beside it:
+
+```properties
+storeFile=keystore/shaheen.jks
+storePassword=…
+keyAlias=shaheen
+keyPassword=…
+```
+
+Both are gitignored. Without them the build still runs and falls back to a
+debug signature. **Keep the same keystore for every build**: Android refuses
+to install an update signed with a different key, and uninstalling to get
+around that deletes the app's folder — so take a backup first.
+
+Uninstalling the app deletes its folder, so take a backup first.
+
 ## GitHub Pages
 
 Settings → Pages → **Deploy from a branch**, branch `main`, folder `/ (root)`.
@@ -73,6 +112,14 @@ qty field, and from then on it is an ordinary saved item — put a rate on it on
 and it stays. A saved item keeps answering to the same Roman Urdu word.
 
 To add something the dictionary does not know, use **+ Add new item**.
+
+## Editing a saved invoice
+
+Records → ⋯ → **Edit invoice**, or **Edit** on the invoice itself. Everything
+can be changed: the number, the date, the party, the status, the discount, and
+each line's name, qty, unit, rate, amount and detail. Lines can be added and
+removed. A saved line carries its own copy of the name and rate, so editing one
+never reaches back into the item master.
 
 ## Qty and unit
 

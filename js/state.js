@@ -116,6 +116,20 @@ var State = (function () {
     data = Store.load();
     /* a fresh draft still needs a number suggestion */
     if (!data.draft.number) { data.draft.number = nextNumberString(); }
+    freshenDate();
+  }
+
+  /* The date comes from the phone's own clock. A draft left open overnight
+     would otherwise still say yesterday, so an untouched one is moved on;
+     a draft with lines on it is left exactly as the user had it. */
+  function freshenDate() {
+    var today = Store.todayISO();
+    if (!data.draft.selected.length && data.draft.date !== today) {
+      data.draft.date = today;
+      persist();
+      return true;
+    }
+    return false;
   }
 
   function get() { return data; }
@@ -458,6 +472,18 @@ var State = (function () {
     return inv;
   }
 
+  /* Change an invoice that is already saved. Its lines keep their own copy
+     of the name, unit and rate, so nothing here touches the item master. */
+  function updateInvoice(id, patch) {
+    var inv = invoiceById(id);
+    if (!inv) { return null; }
+    Object.keys(patch).forEach(function (k) { inv[k] = patch[k]; });
+    advanceNumber(inv.number);
+    persist(true);
+    changed('invoices');
+    return inv;
+  }
+
   function deleteInvoice(id) {
     data.invoices = data.invoices.filter(function (i) { return i.id !== id; });
     persist(true);
@@ -478,6 +504,7 @@ var State = (function () {
 
   return {
     init: init, get: get, business: business, draft: draft, persist: persist,
+    freshenDate: freshenDate,
     onChange: onChange, changed: changed,
     itemById: itemById, partyById: partyById, partyName: partyName, invoiceById: invoiceById,
     itemsSorted: itemsSorted, partiesSorted: partiesSorted, invoicesSorted: invoicesSorted,
@@ -490,7 +517,7 @@ var State = (function () {
     setQty: setQty, setRate: setRate, setAmount: setAmount, setUnit: setUnit, setDetail: setDetail, setDraft: setDraft,
     draftLines: draftLines, draftSubtotal: draftSubtotal, draftTotal: draftTotal,
     nextNumberString: nextNumberString, resetDraft: resetDraft,
-    saveInvoice: saveInvoice, deleteInvoice: deleteInvoice,
+    saveInvoice: saveInvoice, updateInvoice: updateInvoice, deleteInvoice: deleteInvoice,
     saveBusiness: saveBusiness, replaceAll: replaceAll
   };
 })();

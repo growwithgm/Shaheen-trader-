@@ -73,6 +73,9 @@ var UIRecords = (function () {
     var open = App.h('button', 'btn btn-solid', 'Open invoice');
     open.type = 'button';
     open.addEventListener('click', function () { App.sheet.close(); Invoice.open(inv.id); });
+    var edit = App.h('button', 'btn', 'Edit invoice');
+    edit.type = 'button';
+    edit.addEventListener('click', function () { UIEdit.open(inv.id); });
     var flip = App.h('button', 'btn', inv.status === 'received' ? 'Mark on account' : 'Mark received');
     flip.type = 'button';
     flip.addEventListener('click', function () {
@@ -83,8 +86,12 @@ var UIRecords = (function () {
       UIParties.refresh();
       App.toast('Status updated');
     });
-    pad.appendChild(open); pad.appendChild(flip);
+    pad.appendChild(open); pad.appendChild(edit);
     body.appendChild(pad);
+
+    var pad1 = App.h('div', 'actionpad');
+    pad1.appendChild(flip);
+    body.appendChild(pad1);
 
     var pad2 = App.h('div', 'actionpad');
     var del = App.h('button', 'btn btn-danger', 'Delete invoice');

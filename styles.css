@@ -15,6 +15,8 @@
   --field-line: #C9C3B5;
   --owed:       #8A1C1C;   /* deep red — money owed to us */
   --recv:       #14532D;   /* deep forest green — money received */
+  --accent:     #14532D;   /* the same green the invoice is printed in */
+  --accent-soft:#E9F1EC;   /* its faintest wash, for selected bands */
   --sel:        #F6F3EB;   /* selected row wash */
   --radius:     9px;
   --col:        430px;
@@ -37,6 +39,8 @@
     --field-line: #3A3630;
     --owed:       #E0736B;
     --recv:       #6FBF8B;
+    --accent:     #6FBF8B;
+    --accent-soft:#1B2520;
     --sel:        #201E1B;
     color-scheme: dark;
   }
@@ -146,7 +150,7 @@ button { font: inherit; color: inherit; }
   padding: 10px 0; text-align: right;
 }
 textarea.finput { resize: vertical; line-height: 1.35; padding-top: 4px; }
-.finput:focus { box-shadow: inset 0 -2px 0 var(--ink); }
+.finput:focus { box-shadow: inset 0 -2px 0 var(--accent); }
 .fvalue { flex: 1; text-align: right; font-weight: 700; font-size: 16px; }
 .chev { color: var(--muted); font-size: 20px; line-height: 1; }
 
@@ -162,7 +166,12 @@ textarea.finput { resize: vertical; line-height: 1.35; padding-top: 4px; }
   font-size: 15px; font-weight: 700; letter-spacing: -0.01em; cursor: pointer;
 }
 .addrow:active { background: var(--sel); }
-.plus { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid var(--ink); border-radius: 50%; font-size: 15px; font-weight: 700; line-height: 1; }
+.plus {
+  display: inline-grid; place-items: center; width: 23px; height: 23px;
+  border: 1.5px solid var(--accent); border-radius: 50%;
+  color: var(--accent); font-size: 15px; font-weight: 800; line-height: 1;
+}
+.addrow { transition: background .12s ease; }
 
 .searchwrap { padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
 .search {
@@ -170,7 +179,7 @@ textarea.finput { resize: vertical; line-height: 1.35; padding-top: 4px; }
   background: var(--field); border: 1px solid var(--field-line); border-radius: var(--radius);
   font: inherit; font-size: 15px; color: var(--ink); outline: none;
 }
-.search:focus { border-color: var(--ink); }
+.search:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 
 .empty { padding: 30px 22px 34px; text-align: center; background: var(--surface); border-bottom: 1px solid var(--line-2); }
 .empty-t { margin: 0 0 6px; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
@@ -199,7 +208,7 @@ textarea.finput { resize: vertical; line-height: 1.35; padding-top: 4px; }
 
 .irow { border-bottom: 1px solid var(--line); }
 .irow:last-child { border-bottom: 0; }
-.irow.is-on { background: var(--sel); }
+.irow.is-on { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
 
 .irow-main {
   display: flex; align-items: center; gap: 12px;
@@ -210,7 +219,7 @@ textarea.finput { resize: vertical; line-height: 1.35; padding-top: 4px; }
   flex: 0 0 auto; width: 20px; height: 20px; border: 1.5px solid var(--field-line); border-radius: 4px;
   display: grid; place-items: center; font-size: 13px; line-height: 1; color: transparent;
 }
-.irow.is-on .cbox { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.irow.is-on .cbox { background: var(--accent); border-color: var(--accent); color: #fff; }
 .irow-t { flex: 1; min-width: 0; }
 .irow-name { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .irow-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
@@ -233,7 +242,7 @@ textarea.finput { resize: vertical; line-height: 1.35; padding-top: 4px; }
   background-size: 5px 5px, 5px 5px;
   background-repeat: no-repeat;
 }
-.minif > select:focus { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink) inset; }
+.minif > select:focus { border-color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent) inset; }
 .minif > input {
   width: 100%; min-height: 44px; padding: 9px 10px;
   background: var(--field); border: 1px solid var(--field-line); border-radius: var(--radius);
@@ -241,7 +250,7 @@ textarea.finput { resize: vertical; line-height: 1.35; padding-top: 4px; }
   text-align: right; outline: none;
   font-variant-numeric: tabular-nums;
 }
-.minif > input:focus { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink) inset; }
+.minif > input:focus { border-color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent) inset; }
 .detailwrap { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
 .detailwrap > span { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .detailwrap > input {
@@ -249,11 +258,12 @@ textarea.finput { resize: vertical; line-height: 1.35; padding-top: 4px; }
   background: var(--field); border: 1px solid var(--field-line); border-radius: var(--radius);
   font: inherit; font-size: 15px; color: var(--ink); outline: none;
 }
-.detailwrap > input:focus { border-color: var(--ink); }
+.detailwrap > input:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 
 .rowbtn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 10px 14px; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: left; cursor: pointer; }
 .rowbtn:last-child { border-bottom: 0; }
-.rowbtn:active { background: var(--sel); }
+.rowbtn { transition: background .12s ease; }
+.rowbtn:active { background: var(--accent-soft); }
 .rowbtn-t { flex: 1; min-width: 0; }
 .rowbtn-name { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
 .rowbtn-sub { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -283,7 +293,9 @@ textarea.finput { resize: vertical; line-height: 1.35; padding-top: 4px; }
   background: #FFFFFF; color: #0B0B0A; border: 0; border-radius: var(--radius);
   font-size: 15px; font-weight: 800; letter-spacing: -0.01em; cursor: pointer;
 }
-.tb-btn:disabled { background: rgba(255,255,255,.18); color: rgba(255,255,255,.45); cursor: default; }
+.tb-btn { transition: transform .06s ease, background .12s ease; }
+.tb-btn:active:not(:disabled) { transform: translateY(1px); }
+.tb-btn:disabled { background: rgba(255,255,255,.16); color: rgba(255,255,255,.42); cursor: default; }
 
 /* ---------------- tab bar ---------------- */
 
@@ -304,12 +316,17 @@ textarea.finput { resize: vertical; line-height: 1.35; padding-top: 4px; }
   color: var(--muted);
 }
 .tab-i { font-size: 17px; line-height: 1; }
+.tab { position: relative; transition: color .12s ease; }
 .tab.is-on { color: var(--ink); }
 .tab.is-on .tab-i { font-weight: 800; }
+.tab.is-on::before {
+  content: ""; position: absolute; top: 0; left: 24%; right: 24%;
+  height: 2.5px; background: var(--accent); border-radius: 0 0 2px 2px;
+}
 
 /* ---------------- sheets ---------------- */
 
-.sheetwrap { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
+.sheetwrap { position: fixed; inset: 0; z-index: 75; display: flex; align-items: flex-end; justify-content: center; }
 .sheet-scrim { position: absolute; inset: 0; background: rgba(11,11,10,.42); }
 .sheet {
   position: relative; width: 100%; max-width: var(--col);
@@ -319,7 +336,11 @@ textarea.finput { resize: vertical; line-height: 1.35; padding-top: 4px; }
   animation: sheetUp .16s ease-out;
 }
 @keyframes sheetUp { from { transform: translateY(14px); opacity: .6; } to { transform: none; opacity: 1; } }
-.sheet-head { display: flex; align-items: center; gap: 10px; padding: 14px 8px 12px 16px; border-bottom: 1px solid var(--line-2); }
+.sheet-head { position: relative; display: flex; align-items: center; gap: 10px; padding: 16px 8px 12px 16px; border-bottom: 1px solid var(--line-2); }
+.sheet-head::before {
+  content: ""; position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+  width: 34px; height: 3px; border-radius: 2px; background: var(--line-2);
+}
 .sheet-title { flex: 1; margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .sheet-x { width: 44px; height: 44px; background: none; border: 0; border-radius: var(--radius); font-size: 16px; color: var(--muted); cursor: pointer; }
 .sheet-x:active { background: var(--sel); }
@@ -333,7 +354,7 @@ textarea.finput { resize: vertical; line-height: 1.35; padding-top: 4px; }
   font: inherit; font-size: 16px; color: var(--ink); outline: none;
 }
 .formrow input.num, .formrow select { font-variant-numeric: tabular-nums; }
-.formrow input:focus, .formrow select:focus, .formrow textarea:focus { border-color: var(--ink); }
+.formrow input:focus, .formrow select:focus, .formrow textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 .formrow textarea { min-height: 70px; resize: vertical; }
 .form2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
@@ -344,8 +365,10 @@ textarea.finput { resize: vertical; line-height: 1.35; padding-top: 4px; }
   background: var(--surface); color: var(--ink);
   border: 1.5px solid var(--ink); border-radius: var(--radius);
   font-size: 15px; font-weight: 700; letter-spacing: -0.01em; cursor: pointer;
+  transition: background .12s ease, transform .06s ease, opacity .12s ease;
 }
-.btn:active { background: var(--sel); }
+.btn:active { background: var(--sel); transform: translateY(1px); }
+.btn:disabled { opacity: .5; cursor: default; transform: none; }
 .btn-solid { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .btn-danger { border-color: var(--owed); color: var(--owed); }
 .btn-ghost { border-color: var(--field-line); font-weight: 600; }
@@ -366,9 +389,10 @@ textarea.finput { resize: vertical; line-height: 1.35; padding-top: 4px; }
   background: var(--field); border: 1px solid var(--field-line); border-radius: var(--radius);
   font-size: 13px; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums;
 }
-.chip:active { background: var(--sel); }
+.chip { transition: background .12s ease, border-color .12s ease, transform .06s ease; }
+.chip:active { background: var(--accent-soft); border-color: var(--accent); transform: translateY(1px); }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 12px 16px 0; border: 1.5px solid var(--ink); border-radius: var(--radius); overflow: hidden; }
-.seg button { min-height: 48px; background: var(--surface); border: 0; font-size: 14px; font-weight: 700; cursor: pointer; }
+.seg button { min-height: 48px; background: var(--surface); border: 0; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .12s ease, color .12s ease; }
 .seg button + button { border-left: 1.5px solid var(--ink); }
 .seg button.is-on { background: var(--ink); color: var(--paper); }
 
@@ -557,3 +581,26 @@ textarea.finput { resize: vertical; line-height: 1.35; padding-top: 4px; }
 .recrow:last-child { border-bottom: 0; }
 .recrow > .rowbtn { flex: 1; min-width: 0; border-bottom: 0; }
 .rec-more { flex: 0 0 auto; margin-right: 4px; font-size: 18px; letter-spacing: .06em; }
+
+/* ============================================================
+   EDIT AN INVOICE — the same controls, on a saved record
+   ============================================================ */
+
+.edlines { background: var(--surface); border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
+.edline { padding: 12px 14px 14px; border-bottom: 1px solid var(--line); }
+.edline:last-child { border-bottom: 0; }
+.edline-top { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+.ed-name {
+  flex: 1; min-width: 0; min-height: 46px; padding: 10px 12px;
+  background: var(--field); border: 1px solid var(--field-line); border-radius: var(--radius);
+  font: inherit; font-size: 15px; font-weight: 700; color: var(--ink); outline: none;
+}
+.ed-name:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.ed-kill {
+  flex: 0 0 auto; width: 44px; height: 44px;
+  background: none; border: 1px solid var(--field-line); border-radius: var(--radius);
+  color: var(--owed); font-size: 15px; line-height: 1; cursor: pointer;
+  transition: background .12s ease;
+}
+.ed-kill:active { background: var(--sel); }
+.edlines .minif > input, .edlines .minif > select { min-height: 44px; }

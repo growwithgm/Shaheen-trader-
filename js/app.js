@@ -165,6 +165,15 @@ var App = (function () {
       else if (Invoice.isOpen()) { Invoice.close(); }
     });
 
+    /* coming back to the app after a while: pick up today's date */
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'visible') { return; }
+      if (State.freshenDate()) { UIBill.refreshBand(); }
+    });
+    window.addEventListener('focus', function () {
+      if (State.freshenDate()) { UIBill.refreshBand(); }
+    });
+
     show('bill');
     registerSW();
   }

@@ -197,6 +197,17 @@ var Invoice = (function () {
      The invoice on screen is snapshotted into an A5 PDF and handed to the
      phone's share sheet. Raster, so it looks exactly like the print. */
 
+  /* the Android wrapper does its own printing and sharing, which needs no
+     network and gives a proper vector PDF */
+  function bridge(method) {
+    try {
+      var n = window.ShaheenStore;
+      return (n && typeof n[method] === 'function') ? n : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   function libsReady() {
     return typeof window.html2canvas === 'function' && window.jspdf && window.jspdf.jsPDF;
   }
@@ -305,6 +316,18 @@ var Invoice = (function () {
   function share() {
     if (busy || !current) { return; }
     var inv = current;
+
+    var n = bridge('sharePdf');
+    if (n) {
+      try {
+        n.sharePdf(fileNameFor(inv), waMessage(inv), waPhone(inv));
+        return;
+      } catch (e) {
+        App.toast('Could not open the share sheet');
+        return;
+      }
+    }
+
     if (!libsReady()) {
       App.toast(navigator.onLine
         ? 'PDF tools are still loading — try again in a moment'
@@ -338,7 +361,14 @@ var Invoice = (function () {
 
     document.getElementById('ivBack').addEventListener('click', close);
     shareBtn.addEventListener('click', share);
+    document.getElementById('ivEdit').addEventListener('click', function () {
+      if (current) { UIEdit.open(current.id); }
+    });
     document.getElementById('ivPrint').addEventListener('click', function () {
+      var n = bridge('printPage');
+      if (n) {
+        try { n.printPage(); return; } catch (e) { /* fall back to the browser */ }
+      }
       try { window.print(); } catch (e) { App.toast('Printing is not available here'); }
     });
 

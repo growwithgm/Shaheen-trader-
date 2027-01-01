@@ -45,6 +45,17 @@ var UISetup = (function () {
   function backup() {
     var text = Store.exportJSON(State.get());
     var name = 'shaheen-traders-backup-' + Store.todayISO() + '.json';
+
+    /* on the phone the app writes the file itself, into a folder you can open */
+    try {
+      var n = window.ShaheenStore;
+      if (n && typeof n.exportFile === 'function') {
+        var at = n.exportFile(name, text);
+        App.toast(at ? 'Backup saved in ' + at : 'Could not save the backup');
+        return;
+      }
+    } catch (e) { /* fall through to the browser download */ }
+
     try {
       var blob = new Blob([text], { type: 'application/json' });
       var url = URL.createObjectURL(blob);
@@ -108,10 +119,17 @@ var UISetup = (function () {
     });
 
     var note = document.getElementById('storageNote');
-    note.textContent = Store.available()
-      ? 'Saved in this browser’s storage on this device only. Nothing is uploaded anywhere.'
-      : 'This browser is blocking storage, so nothing can be saved. Turn off private browsing to keep your records.';
-    if (!Store.available()) { note.className = 'hint warn'; }
+    if (Store.isNative()) {
+      var folder = Store.where();
+      note.textContent = folder
+        ? 'Kept in a file on this phone: ' + folder
+        : 'Kept in a file on this phone. Nothing is uploaded anywhere.';
+    } else if (Store.available()) {
+      note.textContent = 'Saved in this browser’s storage on this device only. Nothing is uploaded anywhere.';
+    } else {
+      note.textContent = 'This browser is blocking storage, so nothing can be saved. Turn off private browsing to keep your records.';
+      note.className = 'hint warn';
+    }
 
     load();
   }

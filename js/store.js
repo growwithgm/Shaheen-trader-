@@ -5,7 +5,7 @@ var Store = (function () {
   'use strict';
 
   var KEY = 'shaheen_traders_v1';
-  var UNITS = ['kg', 'dozen', 'piece', 'bundle', 'crate', 'bag', 'litre', 'maund'];
+  var UNITS = ['kg', 'dozen', 'piece', 'each', 'bundle', 'crate', 'carton', 'bag', 'litre', 'maund'];
 
   function todayISO() {
     var d = new Date();
@@ -170,7 +170,29 @@ var Store = (function () {
     return { business: b, items: items, parties: parties, invoices: invoices, payments: payments, draft: draft };
   }
 
+  /* Inside the Android app a bridge called ShaheenStore is injected, and the
+     book lives in a real file in a folder on the phone. In a browser there is
+     no bridge and localStorage is all there is. */
+  function native() {
+    try {
+      var n = window.ShaheenStore;
+      return (n && typeof n.read === 'function' && typeof n.write === 'function') ? n : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function isNative() { return !!native(); }
+
+  /* the folder the phone keeps the file in, for the Setup screen to show */
+  function where() {
+    var n = native();
+    if (!n) { return ''; }
+    try { return String(n.path ? n.path() : ''); } catch (e) { return ''; }
+  }
+
   function available() {
+    if (native()) { return true; }
     try {
       var probe = KEY + '__probe';
       localStorage.setItem(probe, '1');
@@ -182,6 +204,23 @@ var Store = (function () {
   }
 
   function load() {
+    var n = native();
+    if (n) {
+      try {
+        var file = n.read();
+        if (file && String(file).length) { return normalize(JSON.parse(file)); }
+        /* first run on the phone: carry over anything the web view already held */
+        var cached = localStorage.getItem(KEY);
+        if (cached) {
+          var carried = normalize(JSON.parse(cached));
+          try { n.write(JSON.stringify(carried)); } catch (e2) { /* the copy is a bonus */ }
+          return carried;
+        }
+        return defaults();
+      } catch (e) {
+        /* a broken file must not stop the app — fall through to the cache */
+      }
+    }
     try {
       var raw = localStorage.getItem(KEY);
       if (!raw) { return defaults(); }
@@ -193,12 +232,17 @@ var Store = (function () {
   }
 
   function save(data) {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(data));
-      return true;
-    } catch (e) {
-      return false;
+    var text;
+    try { text = JSON.stringify(data); } catch (e) { return false; }
+
+    var saved = false;
+    var n = native();
+    if (n) {
+      try { saved = n.write(text) !== false; } catch (e) { saved = false; }
     }
+    /* localStorage stays as the fast cache in both worlds */
+    try { localStorage.setItem(KEY, text); saved = true; } catch (e) { /* blocked */ }
+    return saved;
   }
 
   function exportJSON(data) {
@@ -230,6 +274,8 @@ var Store = (function () {
     todayISO: todayISO,
     uid: uid,
     available: available,
+    isNative: isNative,
+    where: where,
     load: load,
     save: save,
     exportJSON: exportJSON,
